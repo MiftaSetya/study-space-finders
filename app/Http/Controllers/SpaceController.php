@@ -33,6 +33,11 @@ class SpaceController extends Controller
             ->when($request->filled('group_friendly'), fn($q) => $q->where('group_friendly', $request->boolean('group_friendly')))
             ->when($request->filled('max_cost'), fn($q) => $q->where('cost_idr', '<=', $request->max_cost))
             ->when($request->filled('capacity'), fn($q) => $q->where('capacity', '>=', $request->capacity))
+            ->when($request->filled('sort_by'), function ($q) use ($request) {
+                $column = $request->sort_by === 'cost' ? 'cost_idr' : $request->sort_by;
+                $direction = $request->input('order', 'asc');
+                $q->orderBy($column, $direction);
+            })
             ->get();
 
         return response()->json($spaces);
